@@ -3,6 +3,7 @@
 
 #include <string>
 #include <SFML/Graphics.hpp>
+#include "Spiro.hpp"
 
 namespace Spiro {
 
@@ -18,17 +19,18 @@ public:
         text.setPosition(x, y);
     }
 
-    sf::Text update(Spiro *s) {
+    void update(Spiro *s, float t) {
         std::string str = "";
         while (s) {
-            sf::Vector2f p = s->getCircle().getPosition();
-            float r = s->getRadius();
-            str += std::to_string(p.x) + " " + std::to_string(p.y) + " " + std::to_string(r) + "\n";
+            Params p = s->getParams();
+            str += std::to_string(p.r) + " " + std::to_string(p.f) + " " + std::to_string(p.a) + "\n";
             s = s->getChild();
         }
+        str += std::to_string(t);
         text.setString(str);
-        return text;
     }
+
+    void draw(sf::RenderWindow* w) { w->draw(text); }
 
 };
 
