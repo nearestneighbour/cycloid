@@ -19,7 +19,7 @@ typedef Params (*ParDerive)(unsigned char, const Params);
 
 // PREDEFINED CONFIGURATIONS
 
-ParGenerate Random = [](unsigned char ch) {
+ParGenerate RandomDiscrete = [](unsigned char ch) {
     Params p {
         .r = 150 * (rand() / (RAND_MAX + 1.0)),
         .a = 2 * PI * (rand() / (RAND_MAX + 1.0)),
@@ -29,7 +29,16 @@ ParGenerate Random = [](unsigned char ch) {
     };
     return p;
 };
-//Usage: Spiro::Spiro S(position, n_children, Random);
+
+ParGenerate RandomContinuous = [](unsigned char ch) {
+    Params p {
+        .r = 150 * (rand() / (RAND_MAX + 1.0)),
+        .a = 2 * PI * (rand() / (RAND_MAX + 1.0)),
+        .f = 10 * (rand() / (RAND_MAX + 1.0)),
+        .c = sf::Color(0, 0, 128)
+    };
+    return p;
+};
 
 }
 

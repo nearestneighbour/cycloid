@@ -8,12 +8,13 @@ double t = 0;
 Spiro::SpiroText txt(5, 5);
 
 int main(int argc, char** argv) {
+    Spiro::DECAY = 1;
     srand (time(NULL));
 
     W.create(sf::VideoMode(800, 800), "spiro");
     W.setFramerateLimit(30);
 
-    Spiro::Spiro S(sf::Vector2f(400, 400), 3, Spiro::Random);
+    Spiro::Spiro S(sf::Vector2f(400, 400), 3, Spiro::RandomDiscrete);
 
     while (W.isOpen()) {
         sf::Event ev;

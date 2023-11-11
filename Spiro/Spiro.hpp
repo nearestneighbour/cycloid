@@ -6,8 +6,11 @@
 #include <vector>
 #include <SFML/Graphics.hpp>
 #include "Params.hpp"
+#include "LCM.hpp"
 
 namespace Spiro {
+
+unsigned char DECAY = 1;
 
 class Spiro {
     sf::CircleShape circle;
@@ -29,6 +32,7 @@ public:
     Spiro(const sf::Vector2f, unsigned char, const ParGenerate);
     Spiro(const sf::Vector2f, unsigned char, const ParDerive, const Params);
     Spiro(const sf::Vector2f, unsigned char, const Params[]);
+    ~Spiro() {delete child;}
 
     sf::Vector2f getPosition() {return pos;}
     Params getParams() {return par;}
@@ -39,8 +43,7 @@ public:
 
     void update(float);
     void draw(sf::RenderWindow*);
-
-    //float get_llc()
+    double getPeriod();
 };
 
 // PUBLIC MEMBERS
@@ -81,7 +84,7 @@ void Spiro::update(float t) {
         child->update(t);
     } else {
         for (int i = 0; i < (looped ? 256 : penix+1); i++)
-            pen[i].color.a--;
+            pen[i].color.a -= DECAY;
         pen[(penix) % 256].position = tip;
         pen[(penix++) % 256].color.a = 255;
         if (penix == 0) {looped = true;}
@@ -104,6 +107,12 @@ void Spiro::draw(sf::RenderWindow *w) {
             if (penix < 255)
                 w->draw(&pen[penix], 256 - penix, sf::LineStrip);
         }
+}
+
+double Spiro::getPeriod() {
+    if (child)
+        return lcm(par.f, child->getPeriod());
+    return par.f;
 }
 
 // CONSTRUCTOR DEFINITIONS
