@@ -29,9 +29,9 @@ class Spiro {
 
 public:
     Spiro(const sf::Vector2f, unsigned char, const Params);
+    Spiro(const sf::Vector2f, unsigned char, const Params[]);
     Spiro(const sf::Vector2f, unsigned char, const ParGenerate);
     Spiro(const sf::Vector2f, unsigned char, const ParDerive, const Params);
-    Spiro(const sf::Vector2f, unsigned char, const Params[]);
     ~Spiro() {delete child;}
 
     sf::Vector2f getPosition() {return pos;}
@@ -123,6 +123,12 @@ Spiro::Spiro(const sf::Vector2f po, unsigned char ch, const Params pa) {
         child = new Spiro(tip, ch-1, pa);
 }
 
+Spiro::Spiro(const sf::Vector2f po, unsigned char ch, const Params pa[]) {
+    init(po, pa[0]);
+    if (ch > 0)
+        child = new Spiro(tip, ch-1, &pa[1]);
+}
+
 Spiro::Spiro(const sf::Vector2f po, unsigned char ch, const ParGenerate paf) {
     init(po, paf(ch));
     if (ch > 0)
@@ -133,12 +139,6 @@ Spiro::Spiro(const sf::Vector2f po, unsigned char ch, const ParDerive paf, const
     init(po, pa);
     if (ch > 0)
         child = new Spiro(tip, ch-1, paf, paf(ch-1, pa));
-}
-
-Spiro::Spiro(const sf::Vector2f po, unsigned char ch, const Params pa[]) {
-    init(po, pa[0]);
-    if (ch > 0)
-        child = new Spiro(tip, ch-1, &pa[1]);
 }
 
 }

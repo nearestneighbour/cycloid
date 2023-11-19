@@ -2,3 +2,5 @@ a.out
 OpenSans-Semibold.ttf
 test.cpp
 *.tmp
+*.json
+*.geojson
