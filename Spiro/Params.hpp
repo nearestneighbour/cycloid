@@ -3,11 +3,12 @@
 
 #include <cstdlib>
 #include <cmath>
+#include <complex>
 #include <SFML/Graphics.hpp>
 
-#define PI 3.14159265
-
 namespace Spiro {
+
+const double PI = 3.14159265;
 
 struct Params {
     double r, a, f; // radius, angle, frequency
@@ -40,6 +41,17 @@ ParGenerate RandomContinuous = [](unsigned char ch) {
     return p;
 };
 
+void ParamsFromFourier(std::complex<double>* input, Params* par, unsigned int N) {
+    double norm = -2 * PI / (double)N;
+    std::complex<double> output;
+    for (unsigned int k = 0; k < N; ++k) {
+        output = 0;
+        for (unsigned int n = 0; n < N; n++)
+            output += input[n] * exp(norm * (double)k * (double)n);
+        par[k] = {.r = 30 * abs(output), .a = arg(output), .f = k, .c = sf::Color(0, 0, 128)};
+    }
+}
+
 }
 
 // EXAMPLE CONFIGURATIONS
@@ -65,5 +77,12 @@ Spiro::ParDerive basic_derive = [](unsigned char ch, const Spiro::Params pa) {
     return c;
 };
 //Usage: Spiro::Spiro S(position, n_children, basic_derive, basic_params);
+
+typedef std::complex<double> cx;
+cx complex_path[] = {cx(1, 0), cx(1, 0.5), cx(1, 1), cx(0.5, 1), cx(0, 1), cx(-0.5, 1), cx(-1, 1), cx(-1, 0.5), cx(-1, 0), cx(-1, -0.5), cx(-1, -1), cx(-0.5, -1), cx(0, -1), cx(0.5, -1), cx(1, -1), cx(1, -0.5)};
+Spiro::Params complex_params[16];
+// Usage:
+// Spiro::ParamsFromFourier(complex_path, complex_params, 16);
+// Spiro::Spiro(sf::Vector2f(400, 400), 16, complex_params);
 
 #endif
