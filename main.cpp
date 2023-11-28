@@ -1,11 +1,9 @@
 #include <time.h>
 #include <SFML/Graphics.hpp>
 #include "Spiro/Spiro.hpp"
-#include "Spiro/Text.hpp"
 
 sf::RenderWindow W;
 double t = 0;
-Spiro::SpiroText txt(5, 5);
 Spiro::Spiro *S;
 void handle_events(sf::Event);
 
@@ -26,11 +24,9 @@ int main(int argc, char** argv) {
 
         t += 0.01;
         S->update(t);
-        txt.update(S, t);
 
         W.clear(sf::Color(0,0,0));
         S->draw(&W);
-        txt.draw(&W);
         W.display();
     }
 
