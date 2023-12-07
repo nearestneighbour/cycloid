@@ -1,6 +1,9 @@
 a.out
-OpenSans-Semibold.ttf
 test.cpp
+err
 *.tmp
 *.json
 *.geojson
+params
+*_old.hpp
+*.out
