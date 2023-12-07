@@ -4,7 +4,6 @@
 #include <vector>
 #include <SFML/Graphics.hpp>
 #include "Params.hpp"
-#include <iostream>
 
 namespace Spiro {
 

@@ -25,6 +25,7 @@ typedef std::vector<ParStruct> ParVec;
 
 class Params {
     ParFunc PF;
+
 public:
     Params(std::string);
     Params(ParFunc pf) { PF = pf; };
@@ -104,7 +105,7 @@ double Params::DT = 0.01, Params::DECAY = 1.0;
 
 ParFunc Params::ArrayParams(const ParVec& par) {
     Params::DEPTH = par.size();
-    return [=](unsigned char ix) { return par[par.size() - 1 - ix]; };
+    return [=](unsigned char ix) { return par[ix]; };
 }
 
 ParFunc Params::RandomParams(unsigned int n, bool discrete, double maxf, double maxr, sf::Color c) {

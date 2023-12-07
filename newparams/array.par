@@ -1,0 +1,35 @@
+DT 0.01
+TAIL 256
+DECAY 1
+RESPAWN
+TRACE 255 255 255
+ArrayParams
+100.0 10.0 6.0 128 0 0
+100.0 15.0 3.0 0 128 0
+100.0 10.0 2.0 0 0 128
+
+
+FPS, DT determine rotation speed
+Frequencies are transformed so that minimum is 1, e.g. period is always 2pi (or fmin=2pi, p=1)
+Floating point freqs? 10**n, LCM, 10**-n ??
+TAIL is in terms of period (e.g. maximum 1)
+DECAY is in terms of DT (e.g. amount of frames)
+FADE determines reset or stay at 0
+
+Random: min/max for freq and radius ?
+
+
+
+read FPS, DT, TAIL, DECAY, FADE (optionals)
+read PTYPE ARGS
+- array?
+    no args
+    read params
+    normalize
+- random?
+    ARGS depth
+    read (disc/cont)?, (minr=20), (maxr=200), (minf=1), (maxf=10)
+- fourier?
+    ARGS (depth=npoints)
+    read points
+    normalize
