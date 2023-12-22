@@ -1,22 +1,24 @@
 #include <time.h>
+#include <string>
 #include <SFML/Graphics.hpp>
 #include "Spiro/Spiro.hpp"
 
 sf::RenderWindow W;
-Spiro::Params *P;
-Spiro::Spiro *S;
+Spiro::Config* C;
+Spiro::Spiro* S;
 void handle_events(sf::Event);
 std::string fname = "params/array.par";
 
 int main(int argc, char** argv) {
     srand (time(NULL));
 
-    W.create(sf::VideoMode(800, 800), "spiro");
-    W.setFramerateLimit(30);
-
     if (argc > 1) fname = argv[1];
-    P = new Spiro::Params(fname);
-    S = new Spiro::Spiro(sf::Vector2f(400, 400), *P);
+    C = new Spiro::Config(fname);
+    //C->DEPTH = 22;
+
+    W.create(sf::VideoMode(C->WINSZ, C->WINSZ), "spiro");
+    W.setFramerateLimit(C->FPS);
+    S = new Spiro::Spiro(C);
 
     while (W.isOpen()) {
         sf::Event ev;
@@ -41,6 +43,6 @@ void handle_events(sf::Event ev) {
         }
     } else if (ev.type == sf::Event::KeyPressed && ev.key.code == sf::Keyboard::Space) {
         delete S;
-        S = new Spiro::Spiro(sf::Vector2f(400, 400), *P);
+        S = new Spiro::Spiro(C);
     }
 }
