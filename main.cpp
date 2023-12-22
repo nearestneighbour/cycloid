@@ -10,11 +10,10 @@ void handle_events(sf::Event);
 std::string fname = "params/array.par";
 
 int main(int argc, char** argv) {
-    srand (time(NULL));
+    std::srand(time(NULL));
 
     if (argc > 1) fname = argv[1];
     C = new Spiro::Config(fname);
-    //C->DEPTH = 22;
 
     W.create(sf::VideoMode(C->WINSZ, C->WINSZ), "spiro");
     W.setFramerateLimit(C->FPS);

@@ -5,7 +5,7 @@
 #include <cmath>
 #include <vector>
 #include <SFML/Graphics.hpp>
-#include "Config.hpp"
+#include "LoadConfig.hpp"
 #include "Trace.hpp"
 
 namespace Spiro {
@@ -83,7 +83,7 @@ void Spiro::draw(sf::RenderWindow *w) {
 
 int gcd(int a, int b) {
     if (b == 0) return a;
-    return gcd (b, a % b);
+    return gcd(b, a % b);
 }
 //int gcd(int a, int... b) { return gcd(a, gcd(b...)); }
 //int lcm(int a, int b) { return a * b / gcd(a, b)); }
