@@ -18,84 +18,149 @@ struct Params {
     double r = 0, a = 0, f = 0;
     sf::Color c = sf::Color::Black;
 };
-struct RandParams {
-    double minr = 1, maxr = 10, minf = 1, maxf = 10;
-    unsigned int depth = 3;
-    bool disc = false;
-    sf::Color c = sf::Color::Black;
-};
-struct FourParams {
-    std::vector<std::complex<double>> pts;
-    unsigned int d = 0;
-    sf::Color c = sf::Color::Black;
-};
-struct Config {
-    int FPS = 30, WINSZ = 800, DEPTH = 3;
+
+struct BaseConfig {
+    int FPS = 30, WINSZ = 800, DEPTH = 0;
     double DURATION = 10.0, TAIL = 1.0, LIFE = 0.5;
     bool RESPAWN = false;
     sf::Color TRACE = sf::Color::White;
-    std::function<Params(unsigned char)> PF;
-    Config() {};
-    Config(std::string);
-    void print();
+
+    BaseConfig(std::ifstream& F) {
+        std::string wrd;
+        int pos = F.tellg();
+        while (F >> wrd) {
+            if      (wrd == "FPS")      F >> FPS;
+            else if (wrd == "WINSZ")    F >> WINSZ;
+            else if (wrd == "DURATION") F >> DURATION;
+            else if (wrd == "TAIL")     F >> TAIL;
+            else if (wrd == "LIFE")     F >> LIFE;
+            else if (wrd == "RESPAWN")  RESPAWN = true;
+            else if (wrd == "TRACE")    TRACE = read_color(F);
+            else { F.seekg(pos); break; }
+            pos = F.tellg();
+        }
+    }
+    void print() {
+        std::cout << "FPS: \t\t" << FPS << "\nWINSZ: \t\t" << WINSZ << '\n';
+        std::cout << "DEPTH: \t\t" << DEPTH << "\nDURATION: \t" << DURATION << '\n';
+        std::cout << "TAIL: \t\t" << TAIL << "\nLIFE: \t\t" << LIFE << '\n';
+        std::cout << "RESPAWN: \t" << RESPAWN << "\nTRACE: \t\t";
+        std::cout << (int)TRACE.r << " " << (int)TRACE.g << " " << (int)TRACE.b << '\n';
+    }
+    virtual Params operator()(int) const = 0;
 };
 
-typedef std::vector<Params> ParVec;
-void ArrayParams(Config*, const ParVec&);
-void RandomParams(Config*, RandParams&);
-void FourierParams(Config*, FourParams&);
-void AddFourierPoint(int, int, const FourParams&, ParVec&);
-
-void Config::print() {
-    std::cout << "FPS: \t\t" << FPS << "\nWINSZ: \t\t" << WINSZ << std::endl;
-    std::cout << "DEPTH: \t\t" << DEPTH << "\nDURATION: \t" << DURATION << std::endl;
-    std::cout << "TAIL: \t\t" << TAIL << "\nLIFE: \t\t" << LIFE << std::endl;
-    std::cout << "RESPAWN: \t" << RESPAWN << "\nTRACE: \t\t";
-    std::cout << (int)TRACE.r << " " << (int)TRACE.g << " " << (int)TRACE.b << std::endl;
-}
-
-void ArrayParams(Config* conf, const ParVec& par) {
-    conf->DEPTH = par.size();
-    conf->PF = [par](unsigned char ix) { return par[ix]; };
-}
-
-void RandomParams(Config* conf, RandParams& par) {
-    conf->DEPTH = par.depth;
-    conf->PF = [=](unsigned char ix) {
-        double f = par.minf + (par.maxf-par.minf) * std::rand() / (RAND_MAX + 1.0);
-        return Params{
-            .r = par.minr + (par.maxr-par.minr) * std::rand() / (RAND_MAX + 1.0),
-            .a = std::rand() / (RAND_MAX + 1.0),
-            .f = par.disc ? std::round(f) : f,
-            .c = (par.c == sf::Color::Black) ? random_hue() : par.c
-        };
-    };
-}
-
-void FourierParams(Config* conf, FourParams& par) {
-    const int N = par.pts.size();
-    if (par.d == 0) par.d = N;
-
-    std::complex<double> output, norm(0, -TAU / N);
-    ParVec pv;
-    for (int k = 1; k < N/2; k++) { // center spiro by starting at k=1
-        AddFourierPoint(N, k, par, pv);
-        if (k > 0 && pv.size() < par.d)
-            AddFourierPoint(N, -k, par, pv);
-        if (pv.size() == par.d) break;
+class ArrayConfig : public BaseConfig {
+    std::vector<Params> pv;
+public:
+    ArrayConfig(std::ifstream& F) : BaseConfig(F) {
+        double rr, aa, ff;
+        while (true) {
+            if (!(F >> rr >> aa >> ff)) break;
+            pv.emplace_back(Params{rr, aa, ff, read_color(F)});
+        }
+        DEPTH = pv.size();
     }
-    ArrayParams(conf, pv);
+    Params operator()(int i) const override { return pv[i]; }
+};
+
+class RandomConfig : public BaseConfig {
+    double minr = 1, maxr = 10, minf = 1, maxf = 10;
+    bool discrete = false;
+    sf::Color c = sf::Color::Black;
+public:
+    RandomConfig(std::ifstream& F) : BaseConfig(F) {
+        std::string wrd;
+        while (F >> wrd) {
+            if      (wrd == "D")    discrete = true;
+            else if (wrd == "N")    F >> DEPTH;
+            else if (wrd == "C")    c = read_color(F);
+            else if (wrd == "MINR") F >> minr;
+            else if (wrd == "MAXR") F >> maxr;
+            else if (wrd == "MINF") F >> minf;
+            else if (wrd == "MAXF") F >> maxf;
+            else error("Invalid parameter " + wrd);
+        }
+    }
+    Params operator()(int i) const override {
+        double freq = minf + (maxf-minf) * std::rand() / (RAND_MAX + 1.0);
+        return Params {
+            .r = minr + (maxr-minr) * std::rand() / (RAND_MAX + 1.0),
+            .a = std::rand() / (RAND_MAX + 1.0),
+            .f = discrete ? std::round(freq) : freq,
+            .c = (c == sf::Color::Black) ? random_hue() : c,
+        };
+    }
+};
+
+class FourierConfig : public BaseConfig {
+    typedef std::vector<std::complex<double>> cvec;
+    cvec comp;
+    std::vector<int> freq;
+    int maxd = 0;
+    sf::Color c = sf::Color::Black;
+    void add_point(int, int, cvec&);
+public:
+    FourierConfig(std::ifstream&);
+    Params operator()(int i) const override {
+        return Params {
+            .r = std::abs(comp[i]),
+            .a = std::arg(comp[i]) / TAU,
+            .f = freq[i] * 1.0,
+            .c = (c == sf::Color::Black) ? random_hue() : c,
+        };
+    }
+};
+
+FourierConfig::FourierConfig(std::ifstream& F) : BaseConfig(F) {
+    std::string wrd;
+    while (F >> wrd) {
+        if      (wrd == "IMAGE")  break;
+        else if (wrd == "N")      F >> maxd;
+        else if (wrd == "C")      c = read_color(F);
+        else if (F.eof())         error("Incomplete config file");
+        else                      error("Unknown parameter " + wrd);
+    }
+
+    double xx, yy;
+    cvec pts;
+    while (true) {
+        if (!(F >> xx >> yy)) break;
+        pts.emplace_back(std::complex<double>(xx, yy));
+    }
+    int N = pts.size();
+    if (maxd == 0) maxd = N;
+    for (int k = 1; k < N/2; k++) { // center spiro by starting at k=1
+        add_point(N, k, pts);
+        if (k > 0 && comp.size() < maxd)
+            add_point(N, -k, pts);
+        if (comp.size() == maxd) break;
+    }
+    DEPTH = comp.size();
 }
 
-void AddFourierPoint(int N, int k, const FourParams& par, ParVec& pv) {
+void FourierConfig::add_point(int N, int k, cvec& pts) {
     std::complex<double> output(0, 0), norm(0, -TAU / N);
     for (int n = 0; n < N; n++)
-        output += par.pts[n] * std::exp(1.0 * k * n * norm);
-    if (std::abs(output) > 1)
-        pv.push_back(Params {
-            .r = std::abs(output), .a = std::arg(output) / TAU, .f = k * 1.0,
-            .c = (par.c == sf::Color::Black) ? random_hue() : par.c
-        });
+        output += pts[n] * std::exp(1.0 * k * n * norm);
+    if (std::abs(output) > 1) { // radius cutoff in px
+        comp.push_back(output);
+        freq.push_back(k);
+    }
+}
+
+BaseConfig* LoadConfig(std::string fname) {
+    std::ifstream F(fname);
+    if (!F.is_open())
+        error("Could not load config file " + fname);
+
+    std::string type; F >> type;
+    if      (type == "Array")      return new ArrayConfig(F);
+    else if (type == "Random")     return new RandomConfig(F);
+    else if (type == "Fourier")    return new FourierConfig(F);
+
+    error("Invalid type " + type);
+    return NULL;
 }
 
 }

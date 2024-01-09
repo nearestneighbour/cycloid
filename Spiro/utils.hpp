@@ -24,6 +24,12 @@ sf::Color random_hue() {
     return sf::Color(r, g, b);
 }
 
+sf::Color read_color(std::ifstream& F) {
+    unsigned int cr, cg, cb;
+    F >> cr >> cg >> cb;
+    return sf::Color(cr, cg, cb);
+}
+
 }
 
 #endif

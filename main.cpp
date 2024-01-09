@@ -1,10 +1,11 @@
 #include <time.h>
 #include <string>
 #include <SFML/Graphics.hpp>
+#include "Spiro/Config.hpp"
 #include "Spiro/Spiro.hpp"
 
 sf::RenderWindow W;
-Spiro::Config* C;
+Spiro::BaseConfig* C;
 Spiro::Spiro* S;
 void handle_events(sf::Event);
 std::string fname = "params/array.par";
@@ -13,7 +14,7 @@ int main(int argc, char** argv) {
     std::srand(time(NULL));
 
     if (argc > 1) fname = argv[1];
-    C = new Spiro::Config(fname);
+    C = Spiro::LoadConfig(fname);
 
     W.create(sf::VideoMode(C->WINSZ, C->WINSZ), "spiro");
     W.setFramerateLimit(C->FPS);

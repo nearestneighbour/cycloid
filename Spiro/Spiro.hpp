@@ -1,18 +1,16 @@
 #ifndef SPIRO_HPP
 #define SPIRO_HPP
 
-#include <iostream>
 #include <cmath>
-#include <vector>
 #include <SFML/Graphics.hpp>
 #include "Config.hpp"
-#include "LoadConfig.hpp"
 #include "Trace.hpp"
+#include "utils.hpp"
 
 namespace Spiro {
 
 class Spiro {
-    static const Config* CONF;
+    static const BaseConfig* CONF;
     static double T, PERIODICITY;
     static Trace trace;
 
@@ -22,21 +20,21 @@ class Spiro {
     Params par;
     Spiro* child = NULL;
 
-    Spiro(const Config*, const unsigned char, const sf::Vector2f);
+    Spiro(const BaseConfig*, const sf::Vector2f, int);
     void setPosition(sf::Vector2f);
     void setRotation(float);
     void normalize();
 
 public:
-    Spiro(const Config* c) : Spiro(c, 0, sf::Vector2f(c->WINSZ/2.0, c->WINSZ/2.0)) {};
-    ~Spiro() {delete child;}
+    Spiro(const BaseConfig* c) : Spiro(c, sf::Vector2f(c->WINSZ/2.0, c->WINSZ/2.0), 0) {}
+    ~Spiro() { delete child; }
 
     void update(bool = true);
     void draw(sf::RenderWindow*);
-    double getPeriodicity() { return PERIODICITY; };
+    double getPeriodicity() { return PERIODICITY; }
 };
 
-const Config* Spiro::CONF;
+const BaseConfig* Spiro::CONF;
 double Spiro::T = 0, Spiro::PERIODICITY;
 Trace Spiro::trace;
 
@@ -44,7 +42,7 @@ Trace Spiro::trace;
 // PUBLIC FUNCTIONS
 /////////////////////////////////////////////////////////
 
-Spiro::Spiro(const Config* conf, unsigned char ix, const sf::Vector2f po): par(conf->PF(ix)) {
+Spiro::Spiro(const BaseConfig* conf, const sf::Vector2f po, int ix): par((*conf)(ix)) {
     setPosition(po);
     setRotation(par.a);
     circle.setOutlineColor(par.c);
@@ -53,7 +51,7 @@ Spiro::Spiro(const Config* conf, unsigned char ix, const sf::Vector2f po): par(c
     //circle.setPointCount(30); // should be proportional to r
     line[0].color = par.c;
     line[1].color = par.c;
-    if (conf->DEPTH > ix+1) child = new Spiro(conf, ix + 1, tip);
+    if (conf->DEPTH > ix+1) child = new Spiro(conf, tip, ix+1);
     else trace.init(conf);
     if (ix == 0) { T = 0; CONF = conf; normalize(); }
 }
@@ -105,7 +103,7 @@ void Spiro::normalize() {
     // Find first nonzero freq
     unsigned int ix = 0;
     while(freq[ix] == 0 && ix < CONF->DEPTH) ix++;
-    if (ix == CONF->DEPTH) { std::cerr << "All freqs are zero"; exit(0); }
+    if (ix == CONF->DEPTH) error("All freqs are zero");
 
     // Calculate GCD
     unsigned long long itmp1 = std::abs(freq[ix]), itmp2;

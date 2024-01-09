@@ -18,7 +18,7 @@ struct Trace {
 
     Trace() : endpoints(sf::LineStrip, 2) {};
 
-    void init(const Config* conf) {
+    void init(const BaseConfig* conf) {
         len = conf->TAIL * conf->FPS * conf->DURATION;
         respawn = conf->RESPAWN * 255;
         if (conf->LIFE == 0) decay = 0;
