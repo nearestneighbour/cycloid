@@ -5,6 +5,7 @@
 #include <cmath>
 #include <vector>
 #include <SFML/Graphics.hpp>
+#include "Config.hpp"
 #include "LoadConfig.hpp"
 #include "Trace.hpp"
 

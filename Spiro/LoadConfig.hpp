@@ -2,14 +2,14 @@
 #define SPIRO_LOADCONF_HPP
 
 #include "Config.hpp"
+#include "utils.hpp"
 
 namespace Spiro {
 
 Config::Config(std::string fname){
     std::ifstream f(fname);
-    if (!f.is_open()) {
-        std::cerr << "Could not load config file " << fname << std::endl; exit(0);
-    }
+    if (!f.is_open())
+        error("Could not load config file " + fname);
 
     bool readconf = true;
     std::string wrd, ln;
@@ -34,9 +34,8 @@ Config::Config(std::string fname){
         } else { readconf = false; }
     }
 
-    if (readconf) { // reached EOF already
-        std::cerr << "Incomplete config file." << std::endl; exit(0);
-    }
+    if (readconf) // reached EOF already
+        error("Incomplete config file.");
 
     if (wrd == "ArrayParams") {
 
@@ -69,7 +68,7 @@ Config::Config(std::string fname){
             } else if (wrd == "MAXF") {
                 f >> par.maxf;
             } else {
-                std::cerr << "Invalid RandParams " << wrd << std::endl; exit(0);
+                error("Invalid RandParams " + wrd);
             }
         }
         RandomParams(this, par);
@@ -83,7 +82,7 @@ Config::Config(std::string fname){
             f >> cr >> cg >> cb >> wrd;
             par.c = sf::Color(cr, cg, cb);
         }
-        if (wrd != "POINTS") { std::cerr << wrd << "no points" << std::endl; exit(0); }
+        if (wrd != "POINTS") error(wrd + " - no points");
         double xx, yy;
         while (true) {
             if (!(f >> xx >> yy)) break;
@@ -92,7 +91,7 @@ Config::Config(std::string fname){
         FourierParams(this, par);
 
     } else {
-        std::cerr << "Invalid type " << wrd << std::endl; exit(0);
+        error("Invalid type " + wrd);
     }
 
     print();

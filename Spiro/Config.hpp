@@ -10,10 +10,9 @@
 #include <functional>
 #include <iostream>
 #include <SFML/Graphics.hpp>
+#include "utils.hpp"
 
 namespace Spiro {
-
-const double TAU = 6.28318531;
 
 struct Params {
     double r = 0, a = 0, f = 0;
@@ -33,7 +32,7 @@ struct FourParams {
 struct Config {
     int FPS = 30, WINSZ = 800, DEPTH = 3;
     double DURATION = 10.0, TAIL = 1.0, LIFE = 0.5;
-    double RESPAWN = false;
+    bool RESPAWN = false;
     sf::Color TRACE = sf::Color::White;
     std::function<Params(unsigned char)> PF;
     Config() {};
@@ -46,7 +45,6 @@ void ArrayParams(Config*, const ParVec&);
 void RandomParams(Config*, RandParams&);
 void FourierParams(Config*, FourParams&);
 void AddFourierPoint(int, int, const FourParams&, ParVec&);
-sf::Color random_hue();
 
 void Config::print() {
     std::cout << "FPS: \t\t" << FPS << "\nWINSZ: \t\t" << WINSZ << std::endl;
@@ -98,20 +96,6 @@ void AddFourierPoint(int N, int k, const FourParams& par, ParVec& pv) {
             .r = std::abs(output), .a = std::arg(output) / TAU, .f = k * 1.0,
             .c = (par.c == sf::Color::Black) ? random_hue() : par.c
         });
-}
-
-sf::Color random_hue() {
-    int rgb[] = {0, 255, std::rand() % 256}, order = std::rand() % 3, r, g, b;
-    if (std::rand() > (RAND_MAX / 0.5)) {
-        r = rgb[(order + 0) % 3];
-        g = rgb[(order + 1) % 3];
-        b = rgb[(order + 2) % 3];
-    } else {
-        r = rgb[(order + 0) % 3];
-        g = rgb[(order + 2) % 3];
-        b = rgb[(order + 1) % 3];
-    }
-    return sf::Color(r, g, b);
 }
 
 }
